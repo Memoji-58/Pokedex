@@ -12,6 +12,11 @@ window.addEventListener('DOMContentLoaded', function () {
     let searchNumber = 0;
     let searchTimer;
 
+    function isSearchActive(searchText) {
+        const value = searchText.trim();
+        return value.length >= 3 || /^\d+$/.test(value);
+    }
+
     async function loadPokemon(offset) {
         const pokemonList = await getPokemonList(offset, 30);
         const requests = [];
@@ -24,7 +29,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     function addNewPokemon(pokemonList) {
-        const searchIsActive = searchInput.value.trim().length >= 3;
+        const searchIsActive = isSearchActive(searchInput.value);
 
         for (let i = 0; i < pokemonList.length; i++) {
             let alreadyLoaded = false;
@@ -65,7 +70,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     async function loadMorePokemon() {
-        if (isLoadingMore || searchInput.value.trim().length >= 3) {
+        if (isLoadingMore || isSearchActive(searchInput.value)) {
             return;
         }
 
@@ -77,7 +82,7 @@ window.addEventListener('DOMContentLoaded', function () {
             const newPokemon = await loadPokemon(nextOffset);
             addNewPokemon(newPokemon);
             nextOffset += 30;
-            if (searchInput.value.trim().length < 3) {
+            if (!isSearchActive(searchInput.value)) {
                 clearStatusMessage();
             }
         } catch (error) {
@@ -89,7 +94,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateSearchButton() {
-        searchButton.disabled = searchInput.value.trim().length < 3;
+        searchButton.disabled = !isSearchActive(searchInput.value);
     }
 
     async function findMatchingPokemon(searchText) {
@@ -116,7 +121,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
     async function searchPokemon() {
         const searchText = searchInput.value.trim().toLowerCase();
-        if (searchText.length < 3) {
+        if (!isSearchActive(searchText)) {
             return;
         }
 
@@ -161,7 +166,7 @@ window.addEventListener('DOMContentLoaded', function () {
         clearTimeout(searchTimer);
         searchNumber++;
 
-        if (searchInput.value.trim().length < 3) {
+        if (!isSearchActive(searchInput.value)) {
             displayedPokemon = loadedPokemon.slice();
             replacePokemonCards(displayedPokemon);
             showNotFoundMessage(false);
