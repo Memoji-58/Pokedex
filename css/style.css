@@ -118,11 +118,6 @@ button:disabled {
     color: #9db1b7;
 }
 
-.search-form input:focus {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-}
-
 .search-form button {
     width: 118px;
     border: 0;
@@ -158,7 +153,7 @@ main {
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 2.4px;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
 }
 
@@ -230,28 +225,18 @@ main {
 }
 
 .pokemon-card:focus-visible,
-button:focus-visible,
-input:focus-visible {
+button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
 }
 
 .card-top {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     color: rgba(255, 255, 255, .82);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
-}
-
-.card-arrow {
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, .3);
-    border-radius: 50%;
 }
 
 .pokemon-card img {
@@ -279,11 +264,12 @@ input:focus-visible {
 }
 
 .card-bottom strong {
-    font-size: clamp(14px, 1.3vw, 17px);
+    font-size: clamp(16px, 1.3vw, 17px);
 }
 
 .card-types {
     display: flex;
+    flex-wrap: wrap;
     gap: 5px;
 }
 
@@ -293,7 +279,7 @@ input:focus-visible {
     border-radius: 999px;
     background: rgba(0, 0, 0, .22);
     border: 1px solid rgba(255, 255, 255, .18);
-    font-size: 11px;
+    font-size: 16px;
     text-transform: uppercase;
     font-weight: 800;
 }
@@ -427,12 +413,14 @@ input:focus-visible {
     top: 18px;
     width: 38px;
     height: 38px;
-    border: 1px solid rgba(255, 255, 255, .2);
-    border-radius: 50%;
-    background: rgba(6, 23, 30, .75);
+    border: 0;
+    background: transparent;
     color: var(--white);
+    display: grid;
+    place-items: center;
+    padding: 0;
     font-size: 28px;
-    line-height: 28px;
+    line-height: 1;
 }
 
 .dialog-content {
@@ -511,7 +499,7 @@ input:focus-visible {
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 2px;
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 800;
 }
 
@@ -530,7 +518,7 @@ input:focus-visible {
     grid-template-columns: 115px 34px 1fr;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .stat-row strong {
@@ -573,11 +561,11 @@ input:focus-visible {
 .detail-facts span {
     margin-bottom: 5px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 16px;
 }
 
 .detail-facts strong {
-    font-size: 12px;
+    font-size: 16px;
     text-transform: capitalize;
 }
 
@@ -593,12 +581,13 @@ input:focus-visible {
 .evolution-chain {
     min-height: 24px;
     margin-top: 12px;
+    margin-bottom: 24px;
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
     align-items: center;
     color: #cfe1e5;
-    font-size: 12px;
+    font-size: 16px;
     text-transform: capitalize;
 }
 
@@ -692,12 +681,12 @@ input:focus-visible {
     }
 
     .card-bottom strong {
-        font-size: 13px;
+        font-size: 16px;
     }
 
     .card-types span {
         padding: 3px 6px;
-        font-size: 9px;
+        font-size: 16px;
     }
 
     .pokemon-dialog {
@@ -764,10 +753,6 @@ input:focus-visible {
 
     .pokemon-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .card-arrow {
-        display: none;
     }
 
     .detail-facts {

@@ -1,6 +1,4 @@
 const apiBaseUrl = 'https://pokeapi.co/api/v2';
-
-
 let pokemonCache = [];
 let pokemonListCache = [];
 let evolutionCache = [];
@@ -9,45 +7,32 @@ let pokemonNameRequest = null;
 
 async function getJson(url) {
     const response = await fetch(url);
-
     if (!response.ok) {
         const error = new Error('Pokémon data could not be loaded.');
         error.status = response.status;
         throw error;
     }
-
     return response.json();
+}
+
+function findCachedPokemonList(cacheKey) {
+    const entry = pokemonListCache.find((item) => item.key === cacheKey);
+    return entry ? entry.data : null;
 }
 
 async function getPokemonList(offset, limit) {
     const cacheKey = offset + '-' + limit;
-
-    for (let i = 0; i < pokemonListCache.length; i++) {
-        if (pokemonListCache[i].key === cacheKey) {
-            return pokemonListCache[i].data;
-        }
-    }
-
+    const cachedList = findCachedPokemonList(cacheKey);
+    if (cachedList) return cachedList;
     const url = apiBaseUrl + '/pokemon?offset=' + offset + '&limit=' + limit;
-    const pokemonList = await getJson(url);
-
-    pokemonListCache.push({
-        key: cacheKey,
-        data: pokemonList
-    });
-
-    return pokemonList;
+    const data = await getJson(url);
+    pokemonListCache.push({ key: cacheKey, data: data });
+    return data;
 }
 
 async function getPokemonNames() {
-    if (pokemonNameList) {
-        return pokemonNameList;
-    }
-
-    if (!pokemonNameRequest) {
-        pokemonNameRequest = loadAllPokemonNames();
-    }
-
+    if (pokemonNameList) return pokemonNameList;
+    if (!pokemonNameRequest) pokemonNameRequest = loadAllPokemonNames();
     try {
         pokemonNameList = await pokemonNameRequest;
         return pokemonNameList;
@@ -59,93 +44,86 @@ async function getPokemonNames() {
 
 async function loadAllPokemonNames() {
     const pokemonList = await getPokemonList(0, 2000);
-    const names = [];
+    return pokemonList.results.map((pokemon) => pokemon.name);
+}
 
-    for (let i = 0; i < pokemonList.results.length; i++) {
-        names.push(pokemonList.results[i].name);
-    }
+function normalizePokemonIdentifier(value) {
+    const identifier = String(value).trim().toLowerCase();
+    return !isNaN(identifier) && identifier !== ''
+        ? String(Number(identifier))
+        : identifier;
+}
 
-    return names;
+function findCachedPokemon(identifier) {
+    return pokemonCache.find((entry) =>
+        entry.name === identifier || String(entry.id) === identifier
+    );
+}
+
+function createPokemonCacheEntry(identifier) {
+    const url = apiBaseUrl + '/pokemon/' + encodeURIComponent(identifier);
+    const entry = { name: identifier, id: '', data: getJson(url) };
+    pokemonCache.push(entry);
+    return entry;
+}
+
+function updatePokemonCacheEntry(entry, pokemon) {
+    entry.name = pokemon.name;
+    entry.id = pokemon.id;
+    entry.data = pokemon;
+}
+
+function removePokemonCacheEntry(entry) {
+    const index = pokemonCache.indexOf(entry);
+    if (index !== -1) pokemonCache.splice(index, 1);
 }
 
 async function getPokemon(value) {
-    let pokemonNameOrId = String(value).trim().toLowerCase();
-
-    if (!isNaN(pokemonNameOrId) && pokemonNameOrId !== '') {
-        pokemonNameOrId = String(Number(pokemonNameOrId));
-    }
-
-    for (let i = 0; i < pokemonCache.length; i++) {
-        const savedPokemon = pokemonCache[i];
-        const sameName = savedPokemon.name === pokemonNameOrId;
-        const sameId = String(savedPokemon.id) === pokemonNameOrId;
-
-        if (sameName || sameId) {
-            return savedPokemon.data;
-        }
-    }
-
-    const url = apiBaseUrl + '/pokemon/' + encodeURIComponent(pokemonNameOrId);
-    const cacheEntry = {
-        name: pokemonNameOrId,
-        id: '',
-        data: getJson(url)
-    };
-
-    pokemonCache.push(cacheEntry);
-
+    const identifier = normalizePokemonIdentifier(value);
+    const cachedPokemon = findCachedPokemon(identifier);
+    if (cachedPokemon) return cachedPokemon.data;
+    const entry = createPokemonCacheEntry(identifier);
     try {
-        const pokemon = await cacheEntry.data;
-        cacheEntry.name = pokemon.name;
-        cacheEntry.id = pokemon.id;
-        cacheEntry.data = pokemon;
+        const pokemon = await entry.data;
+        updatePokemonCacheEntry(entry, pokemon);
         return pokemon;
     } catch (error) {
-        for (let i = 0; i < pokemonCache.length; i++) {
-            if (pokemonCache[i] === cacheEntry) {
-                pokemonCache.splice(i, 1);
-                break;
-            }
-        }
-
+        removePokemonCacheEntry(entry);
         throw error;
     }
 }
 
-async function getEvolutionChain(pokemon) {
-    for (let i = 0; i < evolutionCache.length; i++) {
-        if (evolutionCache[i].id === pokemon.id) {
-            return evolutionCache[i].pokemon;
-        }
-    }
+function findCachedEvolution(pokemonId) {
+    const entry = evolutionCache.find((item) => item.id === pokemonId);
+    return entry ? entry.pokemon : null;
+}
 
+async function getEvolutionChain(pokemon) {
+    const cachedEvolutions = findCachedEvolution(pokemon.id);
+    if (cachedEvolutions) return cachedEvolutions;
+    const names = await loadEvolutionNames(pokemon);
+    const evolutions = await loadEvolutions(names);
+    evolutionCache.push({ id: pokemon.id, pokemon: evolutions });
+    return evolutions;
+}
+
+async function loadEvolutionNames(pokemon) {
     const species = await getJson(pokemon.species.url);
     const chainData = await getJson(species.evolution_chain.url);
+    return collectEvolutionNames(chainData.chain);
+}
+
+function collectEvolutionNames(rootPokemon) {
     const names = [];
-    const pokemonToCheck = [chainData.chain];
-    let pokemonNumber = 0;
-
-    while (pokemonNumber < pokemonToCheck.length) {
-        const currentPokemon = pokemonToCheck[pokemonNumber];
-        names.push(currentPokemon.species.name);
-
-        for (let i = 0; i < currentPokemon.evolves_to.length; i++) {
-            pokemonToCheck.push(currentPokemon.evolves_to[i]);
-        }
-
-        pokemonNumber++;
+    const queue = [rootPokemon];
+    for (let index = 0; index < queue.length; index++) {
+        const current = queue[index];
+        names.push(current.species.name);
+        queue.push(...current.evolves_to);
     }
+    return names;
+}
 
-    const evolutionRequests = [];
-    for (let i = 0; i < names.length; i++) {
-        evolutionRequests.push(getPokemon(names[i]));
-    }
-
-    const evolutions = await Promise.all(evolutionRequests);
-    evolutionCache.push({
-        id: pokemon.id,
-        pokemon: evolutions
-    });
-
-    return evolutions;
+function loadEvolutions(names) {
+    return Promise.all(names.map((name) => getPokemon(name)));
 }

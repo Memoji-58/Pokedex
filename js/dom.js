@@ -1,0 +1,23 @@
+const dom = {
+    searchInput: document.querySelector('#search-input'),
+    searchButton: document.querySelector('#search-button'),
+    searchForm: document.querySelector('#search-form'),
+    loadMoreButton: document.querySelector('#load-more-button'),
+    pokemonList: document.querySelector('#pokemon-list'),
+    statusMessage: document.querySelector('#status-message'),
+    notFound: document.querySelector('#not-found'),
+    pokemonDialog: document.querySelector('#pokemon-dialog'),
+    closeDialogButton: document.querySelector('#close-dialog-button'),
+    previousPokemonButton: document.querySelector('#prev-button'),
+    nextPokemonButton: document.querySelector('#next-button'),
+    evolutionButton: document.querySelector('#evolution-button'),
+    dialogImage: document.querySelector('#dialog-image'),
+    dialogName: document.querySelector('#dialog-name'),
+    dialogId: document.querySelector('#dialog-id'),
+    dialogHeight: document.querySelector('#dialog-height'),
+    dialogWeight: document.querySelector('#dialog-weight'),
+    dialogAbilities: document.querySelector('#dialog-abilities'),
+    dialogTypes: document.querySelector('#dialog-types'),
+    dialogStats: document.querySelector('#dialog-stats'),
+    evolutionChain: document.querySelector('#evolution-chain')
+};
