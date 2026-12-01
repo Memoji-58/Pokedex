@@ -106,7 +106,7 @@ window.addEventListener('DOMContentLoaded', function () {
         const matchingNames = [];
 
         for (let i = 0; i < pokemonNames.length; i++) {
-            if (pokemonNames[i].indexOf(searchText) === 0) {
+            if (pokemonNames[i].includes(searchText)) {
                 matchingNames.push(pokemonNames[i]);
             }
         }

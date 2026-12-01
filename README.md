@@ -16,7 +16,7 @@ Eine Pokémon-Webseite für Einsteiger. Das Projekt verwendet nur HTML, CSS und 
 ## Funktionen
 
 - Lädt beim Start 30 Pokémon und ermöglicht das Nachladen weiterer Pokémon.
-- Zeigt ab drei Buchstaben alle Pokémon an, deren Namen mit diesen Buchstaben beginnen.
+- Zeigt ab drei Buchstaben alle Pokémon an, deren Namen diese Buchstaben enthalten.
 - Sucht Pokémon anhand ihres Namens oder ihrer Pokédex-ID.
 - Zeigt Pokémon-Typen und Details in einem Dialogfenster.
 - Unterstützt Tastaturbedienung und verschiedene Bildschirmgrößen.
