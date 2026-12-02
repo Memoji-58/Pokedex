@@ -3,6 +3,14 @@ let dialogPokemonIndex = 0;
 let previouslyFocusedElement = null;
 let evolutionRequestNumber = 0;
 
+const statNames = {
+    hp: 'HP',
+    attack: 'Attack',
+    defense: 'Defense', 'special-attack': 'Special Attack',
+             'special-defense': 'Special Defense',
+    speed: 'Speed'
+};
+
 function findPokemonIndex(pokemon, pokemonList) {
     const index = pokemonList.findIndex((item) => item.name === pokemon.name);
     return index === -1 ? 0 : index;
@@ -164,12 +172,12 @@ async function showEvolutionChain() {
     }
 }
 
-function showPreviousPokemon() {
-    moveToPokemon(-1);
-}
-
-function showNextPokemon() {
-    moveToPokemon(1);
+function handlePokemonNavigation(event) {
+    if (event.currentTarget === dom.previousPokemonButton) {
+        moveToPokemon(-1);
+    } else {
+        moveToPokemon(1);
+    }
 }
 
 function cancelDialog(event) {
@@ -177,11 +185,13 @@ function cancelDialog(event) {
     closePokemonDialog();
 }
 
-dom.closeDialogButton.addEventListener('click', closePokemonDialog);
-dom.previousPokemonButton.addEventListener('click', showPreviousPokemon);
-dom.nextPokemonButton.addEventListener('click', showNextPokemon);
-dom.evolutionButton.addEventListener('click', showEvolutionChain);
-dom.pokemonDialog.addEventListener('cancel', cancelDialog);
-dom.pokemonDialog.addEventListener('close', restorePageAfterDialog);
-dom.pokemonDialog.addEventListener('click', closeDialogFromBackdrop);
-document.addEventListener('keydown', handleDialogKeyboard);
+function initModal() {
+    dom.closeDialogButton.addEventListener('click', closePokemonDialog);
+    dom.previousPokemonButton.addEventListener('click', handlePokemonNavigation);
+    dom.nextPokemonButton.addEventListener('click', handlePokemonNavigation);
+    dom.evolutionButton.addEventListener('click', showEvolutionChain);
+    dom.pokemonDialog.addEventListener('cancel', cancelDialog);
+    dom.pokemonDialog.addEventListener('close', restorePageAfterDialog);
+    dom.pokemonDialog.addEventListener('click', closeDialogFromBackdrop);
+    document.addEventListener('keydown', handleDialogKeyboard);
+}

@@ -116,7 +116,8 @@ async function loadEvolutionNames(pokemon) {
 function collectEvolutionNames(rootPokemon) {
     const names = [];
     const queue = [rootPokemon];
-    for (const current of queue) {
+    for (let index = 0; index < queue.length; index++) {
+        const current = queue[index];
         names.push(current.species.name);
         queue.push(...current.evolves_to);
     }

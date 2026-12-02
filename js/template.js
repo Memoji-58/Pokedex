@@ -1,11 +1,3 @@
-const statNames = {
-    hp: 'HP',
-    attack: 'Attack',
-    defense: 'Defense', 'special-attack': 'Special Attack',
-             'special-defense': 'Special Defense',
-    speed: 'Speed'
-};
-
 function createPokemonTypeLabels(types) {
     let labels = '';
     for (let i = 0; i < types.length; i++) {

@@ -6,15 +6,15 @@
     <meta name="description" content="A modern Pokédex for discovering Pokémon data.">
     <title>Pokédex | Pokémon Explorer</title>
     <link rel="icon" href="assets/icons/pokeball.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="style.css">
     <script src="js/api.js" defer></script>
     <script src="js/dom.js" defer></script>
     <script src="js/template.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/modal.js" defer></script>
-    <script src="js/main.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
-<body>
+<body onload="initModal()">
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="#" aria-label="Pokédex home">

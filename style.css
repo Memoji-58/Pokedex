@@ -19,7 +19,7 @@ body {
     color: var(--white);
     background-color: var(--page);
     background-image:
-        url("../assets/images/pokedex-pattern.svg"),
+        url("assets/images/pokedex-pattern.svg"),
         radial-gradient(circle at 80% 20%, #102e38 0, #06171e 28rem);
 }
 
